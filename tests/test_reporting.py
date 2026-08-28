@@ -67,5 +67,7 @@ def test_report_cli_does_not_require_an_input_argument(tmp_path: Path) -> None:
         ]
     )
 
+
+
     assert result == 0
     assert output.exists()
