@@ -2,6 +2,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import duckdb
+import pytest
 
 from credit_portfolio_analytics.config import ProjectConfig
 from credit_portfolio_analytics.database import build_warehouse
@@ -62,3 +63,38 @@ def test_build_warehouse_and_exports(tmp_path: Path) -> None:
     assert open_book == (3, 29_000, 6_000, 15_000)
     assert expected_loss_population == (3, 29_000)
     assert failed_reconciliations == 0
+
+
+def test_term_checks_add_up_to_the_headline_numbers(tmp_path: Path) -> None:
+    base = ProjectConfig.load(ROOT / "config" / "project.toml")
+    config = replace(
+        base,
+        warehouse_path=tmp_path / "test.duckdb",
+        powerbi_output_dir=tmp_path / "powerbi",
+    )
+    build_warehouse(config, source_path=FIXTURE)
+
+    connection = duckdb.connect(str(config.warehouse_path), read_only=True)
+    try:
+        split = connection.execute(
+            "SELECT sum(within_term_change_pp + term_mix_change_pp) "
+            "FROM mart_maturity_decomposition"
+        ).fetchone()[0]
+        change = connection.execute(
+            "SELECT default_rate_change_pp FROM mart_executive_summary"
+        ).fetchone()[0]
+        rebuilt_loss, exposure = connection.execute(
+            "SELECT sum(expected_loss_grade_pd), sum(exposure_at_default) "
+            "FROM mart_expected_loss_term_check"
+        ).fetchone()
+        baseline = connection.execute(
+            "SELECT expected_loss, exposure_at_default FROM mart_expected_loss_summary "
+            "WHERE scenario_key = 'baseline'"
+        ).fetchone()
+        issued = connection.execute("SELECT sum(issued_loans) FROM mart_term_vintage").fetchone()[0]
+    finally:
+        connection.close()
+
+    assert split == pytest.approx(change)
+    assert (rebuilt_loss, exposure) == pytest.approx(baseline)
+    assert issued == 6

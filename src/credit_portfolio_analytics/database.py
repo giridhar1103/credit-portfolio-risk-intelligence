@@ -91,6 +91,7 @@ def build_warehouse(config: ProjectConfig, *, source_path: Path | None = None) -
 
         _create_scenario_dimension(connection, config)
         connection.execute(_render_sql(sql_dir / "30_build_expected_loss.sql", replacements))
+        connection.execute(_render_sql(sql_dir / "40_build_term_checks.sql", replacements))
 
         exports = {
             "mart_executive_summary": "executive_summary.csv",
@@ -104,6 +105,9 @@ def build_warehouse(config: ProjectConfig, *, source_path: Path | None = None) -
             "mart_expected_loss_scenarios": "expected_loss_scenarios.csv",
             "mart_data_quality_summary": "data_quality_summary.csv",
             "mart_reconciliation_checks": "reconciliation_checks.csv",
+            "mart_term_vintage": "term_vintage.csv",
+            "mart_maturity_decomposition": "maturity_decomposition.csv",
+            "mart_expected_loss_term_check": "expected_loss_term_check.csv",
         }
 
         failed_checks = connection.execute(
