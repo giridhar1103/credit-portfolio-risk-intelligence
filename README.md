@@ -94,7 +94,8 @@ flowchart LR
 ```
 
 The calculations are plain SQL in [`sql/`](sql). The dashboard reads one JSON file of totals, so it
-needs no server and contains no loan records.
+needs no server and contains no loan records. Its React code is part of my website and is not in this
+repo.
 
 ## Run it
 
