@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="What the maturity rule really changes">
+<rect width="880" height="390" rx="10" fill="#ffffff"/>
+<text x="24.0" y="36.0" font-size="19" font-weight="600" fill="#191919" text-anchor="start">What the maturity rule really changes</text>
+<text x="24.0" y="60.0" font-size="13.5" font-weight="400" fill="#666666" text-anchor="start">Default rate, from every finished loan to only loans past their full term.</text>
+<line x1="48.0" y1="320.0" x2="832.0" y2="320.0" stroke="#e6e6e6" stroke-width="1.0"/>
+<path d="M90.0 320.0 V124.2 Q90.0 120.2 94.0 120.2 H198.0 Q202.0 120.2 202.0 124.2 V320.0 Z" fill="#257de0"/>
+<text x="146.0" y="110.2" font-size="16" font-weight="600" fill="#191919" text-anchor="middle">19.98%</text>
+<text x="146.0" y="344.0" font-size="13" font-weight="400" fill="#666666" text-anchor="middle">All finished loans</text>
+<line x1="202.0" y1="120.2" x2="286.0" y2="120.2" stroke="#666666" stroke-width="1.0" stroke-dasharray="3 3"/>
+<rect x="286.0" y="120.2" width="112.0" height="29.1" rx="4" fill="#f47230"/>
+<text x="342.0" y="110.2" font-size="16" font-weight="600" fill="#191919" text-anchor="middle">-2.91 pts</text>
+<text x="342.0" y="344.0" font-size="13" font-weight="400" fill="#666666" text-anchor="middle">Loans had time to finish</text>
+<line x1="398.0" y1="149.3" x2="482.0" y2="149.3" stroke="#666666" stroke-width="1.0" stroke-dasharray="3 3"/>
+<rect x="482.0" y="149.3" width="112.0" height="22.1" rx="4" fill="#f47230"/>
+<text x="538.0" y="139.3" font-size="16" font-weight="600" fill="#191919" text-anchor="middle">-2.21 pts</text>
+<text x="538.0" y="344.0" font-size="13" font-weight="400" fill="#666666" text-anchor="middle">Fewer 60-month loans</text>
+<line x1="594.0" y1="171.3" x2="678.0" y2="171.3" stroke="#666666" stroke-width="1.0" stroke-dasharray="3 3"/>
+<path d="M678.0 320.0 V175.3 Q678.0 171.3 682.0 171.3 H786.0 Q790.0 171.3 790.0 175.3 V320.0 Z" fill="#257de0"/>
+<text x="734.0" y="161.3" font-size="16" font-weight="600" fill="#191919" text-anchor="middle">14.87%</text>
+<text x="734.0" y="344.0" font-size="13" font-weight="400" fill="#666666" text-anchor="middle">Past full term</text>
+<text x="24.0" y="374.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Axis starts at zero. pts = percentage points.</text>
+</svg>
