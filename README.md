@@ -1,202 +1,134 @@
-# Credit Portfolio Risk Analytics
+<p align="center">
+  <a href="https://giriworks.com/credit_risk"><img src="docs/images/banner.png" alt="Credit Portfolio Risk Intelligence: 2.26 million consumer loans"></a>
+</p>
 
+<p align="center">
+  <a href="https://giriworks.com/credit_risk"><b>Open the live dashboard</b></a> ·
+  <a href="reports/executive_credit_review.md">Read the report</a> ·
+  <a href="docs/methodology.md">Methodology</a> ·
+  <a href="https://giriworks.com/project/8">Project page</a>
+</p>
 
-An analyst-focused consumer credit portfolio project built around measurable business outcomes:
-portfolio quality, maturity bias, risk concentration, credit economics, open-book exposure,
-expected loss, and scenario sensitivity. The project uses the public LendingClub accepted-loan
-dataset covering originations from 2007 through 2018 Q4.
+<p align="center">
+  <a href="https://github.com/giridhar1103/credit-portfolio-risk-intelligence/actions/workflows/ci.yml"><img src="https://github.com/giridhar1103/credit-portfolio-risk-intelligence/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
 
-## Business question
+LendingClub published 2.26 million consumer loans issued from 2007 to 2018. This project uses them
+to answer what a head of credit risk would ask: how many borrowers really default, whether the
+interest covers the losses, and how much of the money still owed is likely to be lost.
 
-A consumer lender's Head of Credit Risk needs to know:
+Python and DuckDB turn the raw 1.7 GB file into small, checked tables. A React dashboard lets you
+explore them.
 
-- Is portfolio credit quality improving or deteriorating?
-- Which vintages and borrower segments contribute the most risk?
-- How much do immature loan cohorts distort reported default rates?
-- How much loss should the portfolio expect under baseline and adverse assumptions?
-- Did additional interest compensate for higher net credit loss?
-- How much outstanding exposure is current, delinquent, or already in default?
-- Which metrics should management monitor and which actions should it consider?
+## What the loans show
 
-## Measurable outputs
+### The headline default rate is misleading
 
-The pipeline is designed to publish explicit comparisons rather than generic observations:
+Count every finished loan and 19.98% defaulted. Count only loans that reached the end of their full
+term and it is 14.87%. Defaults happen early and repayments finish late, so recent loans look worse
+than they are.
 
-- raw records to analytically eligible records, including the retained percentage;
-- reported default rate to maturity-adjusted default rate, in percentage points and relative percent;
-- safest segment to riskiest segment, including risk multiple;
-- earliest vintage to latest comparable vintage;
-- baseline expected loss to moderate and severe expected loss;
-- later phases: baseline model to final model, raw to calibrated probabilities, and first-year to last-year performance.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cohorts-dark.svg">
+  <img src="docs/images/cohorts-light.svg" alt="Default rate of 36-month loans by issue year. From 2016 the rate among finished loans jumps to 19.8 percent while defaults so far are 14.3 percent of all loans issued.">
+</picture>
 
-No portfolio result is hardcoded. Published numbers are generated from SQL tables and exported to CSV for reconciliation and dashboarding.
+That is not the whole 5.11 point gap. Sixty-month loans default more and take longer to finish, so
+the second group has fewer of them. That accounts for 2.21 points.
 
-## Verified first findings
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/maturity-split-dark.svg">
+  <img src="docs/images/maturity-split-light.svg" alt="The drop from 19.98 to 14.87 percent: 2.91 points from loans having time to finish and 2.21 points from fewer 60-month loans.">
+</picture>
 
-The full-file build currently shows:
+### Risky grades pay more, but losses take over half
 
-- **2,260,701** accepted-loan records, of which **1,348,099** have strict resolved outcomes and
-  **676,302** also meet the contractual-maturity rule;
-- default rate changes from **19.98% to 14.87%** after maturity adjustment, a
-  **5.11 percentage-point / 25.59% relative decrease**;
-- default rate ranges from **5.50% for grade A to 37.43% for grade G**, a **6.80x** spread;
-- **907,904 open accounts** carry **$9.51B outstanding-principal EAD**, including **$384.2M** of
-  delinquent exposure;
-- historical net credit loss was **$715.7M** after recoveries and collection costs, consuming
-  **46.42% of recorded interest** in the fully matured population;
-- the open-book severe scenario increases expected loss by **$647.7M** under the documented PD and
-  observed-LGD methodology.
+Default runs from 5.5% in grade A to 37.4% in grade G. Interest is higher too, but from grade D down
+about 60% of it goes to covering credit losses. Across all grades, $715.7M of loss used up 46% of
+the $1.54B in interest.
 
-See the generated [executive credit risk review](reports/executive_credit_review.md) for the
-reconciled results, management actions, and interpretation limits.
-The [hosted analytics architecture](docs/hosting_architecture.md) defines the Cloudflare-ready
-aggregate contract and recommended public routes.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/pricing-dark.svg">
+  <img src="docs/images/pricing-light.svg" alt="Interest received and credit loss by grade. Loss uses 25 percent of interest in grade A and 62 percent in grade G.">
+</picture>
 
-## Initial architecture
+### $9.51B was still owed, and 4% of it was late
 
-```text
-Raw LendingClub CSV
-        |
-        v
-Data-contract validation
-        |
-        v
-DuckDB fact_loan table
-        |
-        +--> Cohort and maturity marts
-        +--> Segment performance marts
-        +--> Credit economics and recovery marts
-        +--> Open-book exposure marts
-        +--> Grade-level PD and LGD benchmarks
-        +--> Open-book expected-loss scenarios
-        |
-        v
-Power BI-ready CSV exports
+Applying past default rates to the open loans gives $1.30B of expected loss. If defaults run 50%
+higher, that becomes $1.94B. Setting default rates by loan term as well as grade raises the $1.30B
+to $1.43B, because just over half the open balance is on 60-month loans.
+
+### Default varies by state
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/states-dark.svg">
+  <img src="docs/images/states-light.svg" alt="Tile map of default rate by state, from 10.0 percent in DC to 18.8 percent in Mississippi.">
+</picture>
+
+These are descriptions, not causes. States differ in loan grade, term and income.
+
+## The dashboard
+
+Move the stress slider and the expected loss updates straight away.
+
+![Moving the default stress slider from 1.25x to 2x](docs/images/scenario-lab.gif)
+
+| Overview | Segments |
+| --- | --- |
+| [![Dashboard overview](docs/images/dashboard-overview.png)](https://giriworks.com/credit_risk) | [![Segment explorer](docs/images/dashboard-segments.png)](https://giriworks.com/credit_risk) |
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[LendingClub CSV<br>2.26M rows, 151 columns] --> B[Check file<br>and columns]
+  B --> C[(DuckDB<br>one row per loan)]
+  C --> D[Default and<br>issue year]
+  C --> E[Interest<br>and loss]
+  C --> F[Open balance and<br>expected loss]
+  D & E & F --> G{Totals<br>match?}
+  G -->|yes| H[CSV tables]
+  G -->|yes| I[Report]
+  G -->|yes| J[Dashboard data]
+  G -->|no| K[Build stops]
 ```
 
-## Repository structure
+The calculations are plain SQL in [`sql/`](sql). The dashboard reads one JSON file of totals, so it
+needs no server and contains no loan records.
 
-```text
-config/                     Project assumptions and scenario definitions
-data/raw/                    Local raw source file (not committed)
-data/processed/              Generated DuckDB database (not committed)
-data/powerbi/                Reconciled dashboard extracts (CSV outputs are committed)
-data/web/                    Aggregate-only hosted dashboard bundle (JSON output is committed)
-docs/                        Metric catalog, analysis plan, and dashboard specification
-reports/                     Generated executive review with verified portfolio findings
-powerbi/                     Power BI handoff documentation
-sql/                         Auditable warehouse and analytical SQL
-src/credit_portfolio_analytics/
-                            Python validation and pipeline orchestration
-tests/                       Unit and integration tests with a tiny non-production fixture
-```
+## Run it
 
-## Quick start
-
-Requires Python 3.11 or newer.
+You need Python 3.11 or newer and about 2 GB of disk space.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[dev]"
-```
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
 
-Place the raw file at:
-
-```text
-data/raw/accepted_2007_to_2018Q4.csv
-```
-
-Validate the file contract:
-
-```bash
+./scripts/download_data.sh       # 1.7 GB, checksum verified
 credit-risk validate-data
+credit-risk build                # DuckDB tables and CSV files
+credit-risk report               # reports/executive_credit_review.md
+credit-risk export-web           # data/web/credit-risk-dashboard.json
+python scripts/make_charts.py    # the charts on this page
 ```
 
-Use `--deep` to calculate the full row count and SHA-256 checksum:
+The tests use a six-loan sample, so they run without the download:
 
 ```bash
-credit-risk validate-data --deep
+pytest
 ```
 
-Build the warehouse and Power BI extracts:
+## Limits
 
-```bash
-credit-risk build
-```
+- The file has approved loans only. It says nothing about applicants who were turned down.
+- Expected loss is a stress benchmark, not a forecast or an accounting estimate.
+- Interest and loss are lifetime totals before funding and operating costs. They are not profit.
+- Most loans issued from 2016 to 2018 were still running, so their default rates are not final.
 
-Generate the executive credit risk review from the reconciled marts:
+## Data and links
 
-```bash
-credit-risk report
-```
+- [LendingClub accepted loans, 2007 to 2018 Q4](https://huggingface.co/datasets/codesignal/lending-club-loan-accepted), marked CC0 by the host. Size and checksum are in [`data/source_manifest.json`](data/source_manifest.json).
+- [Published tables](data/powerbi) and [how to use them in Power BI](powerbi/README.md)
+- [Metric definitions](docs/metric_catalog.md)
 
-Export the aggregate-only JSON contract for a hosted dashboard:
-
-```bash
-credit-risk export-web
-```
-
-Generated outputs include:
-
-- `data/processed/credit_portfolio.duckdb`
-- `data/powerbi/executive_summary.csv`
-- `data/powerbi/vintage_performance.csv`
-- `data/powerbi/segment_performance.csv`
-- `data/powerbi/credit_economics_summary.csv`
-- `data/powerbi/segment_economics.csv`
-- `data/powerbi/open_book_summary.csv`
-- `data/powerbi/open_book_segments.csv`
-- `data/powerbi/expected_loss_summary.csv`
-- `data/powerbi/expected_loss_scenarios.csv`
-- `data/powerbi/data_quality_summary.csv`
-- `data/powerbi/reconciliation_checks.csv`
-- `reports/executive_credit_review.md`
-- `data/web/credit-risk-dashboard.json`
-
-## Target policy
-
-The primary analytical target is deliberately stricter than the original capstone target:
-
-- **Default:** Charged Off, Default, or credit-policy Charged Off.
-- **Non-default:** Fully Paid or credit-policy Fully Paid.
-- **Delinquent:** Late or In Grace Period; monitored separately and excluded from the primary model target.
-- **Current:** excluded from resolved-outcome modeling.
-
-This prevents temporary delinquency from being silently treated as a completed default outcome. The target policy can later be sensitivity-tested.
-
-## Maturity policy
-
-A loan is considered contractually mature when:
-
-```text
-issue month + contractual term <= 2018-12-31
-```
-
-The pipeline reports results for both resolved loans and the fully matured subset. This comparison quantifies the effect of recent, incompletely observed cohorts.
-
-## Expected-loss policy
-
-The expected-loss mart uses:
-
-```text
-Expected loss = outstanding-principal EAD x benchmark PD x scenario multiplier x benchmark LGD
-```
-
-Benchmark PD is estimated from fully matured, resolved loans and smoothed toward the overall
-historical rate. LGD is estimated from net recoveries on unpaid principal for charged-off loans and
-smoothed toward the portfolio result. These grade-level benchmarks are then applied to recorded
-outstanding principal on open accounts. Scenario multipliers remain transparent assumptions in
-`config/project.toml`; the results are lifetime sensitivities, not company forecasts or CECL
-estimates. A temporally validated borrower-level model can later replace the grade benchmark.
-
-## Quality principles
-
-- Preserve raw data locally and never modify it in place.
-- Define every KPI once and reconcile dashboard exports to SQL.
-- Fail the warehouse build when key grain, cash-flow, EAD, scenario, or LGD checks do not reconcile.
-- Distinguish percentage-point changes from relative percentage changes.
-- Separate observed outcomes, model estimates, and scenario assumptions.
-- Prefer temporal validation to random splitting.
-- Do not interpret macroeconomic sensitivity as causal without supporting evidence.
-
+Built by **Giridhar Achuthananda** · [giriworks.com](https://giriworks.com)
