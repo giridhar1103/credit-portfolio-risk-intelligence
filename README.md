@@ -80,16 +80,13 @@ Move the stress slider and the expected loss updates straight away.
 ## How it works
 
 ```mermaid
-flowchart LR
-  A[LendingClub CSV<br>2.26M rows, 151 columns] --> B[Check file<br>and columns]
-  B --> C[(DuckDB<br>one row per loan)]
-  C --> D[Default and<br>issue year]
-  C --> E[Interest<br>and loss]
-  C --> F[Open balance and<br>expected loss]
-  D & E & F --> G{Totals<br>match?}
-  G -->|yes| H[CSV tables]
-  G -->|yes| I[Report]
-  G -->|yes| J[Dashboard data]
+flowchart TD
+  A[LendingClub CSV, 2.26M rows] --> B[(DuckDB, one row per loan)]
+  B --> D[Default by issue year]
+  B --> E[Interest and loss]
+  B --> F[Open balance and expected loss]
+  D & E & F --> G{Totals match?}
+  G -->|yes| H[CSV tables, report and dashboard data]
   G -->|no| K[Build stops]
 ```
 
