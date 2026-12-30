@@ -150,13 +150,3 @@ It excludes funding costs, operating costs, discounting, and timing; it is not p
 ```
 
 This is non-annualized and must not be described as IRR, APR, or accounting return.
-
-## Future model metrics
-
-- ROC-AUC: ranking quality across all thresholds.
-- PR-AUC: ranking quality with emphasis on defaults.
-- Brier score: squared probability error.
-- Calibration gap: predicted rate minus observed rate.
-- Top-decile capture: defaults found in highest-risk 10% divided by all defaults.
-- Lift: risk-decile default rate divided by portfolio default rate.
-- PSI: change in score or feature distribution between time periods.

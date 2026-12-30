@@ -31,8 +31,7 @@ The deep validation report captures:
 - total data-row count;
 - required and missing columns.
 
-Generated databases and exports are written under `data/processed/` and `data/powerbi/`. They are reproducible and are not committed by default.
+Generated databases and exports are written under `data/processed/` and `data/powerbi/`. The CSV files are committed, the database is not.
 
 `credit-risk export-web` writes a deterministic aggregate-only dashboard bundle to `data/web/`.
-The bundle is safe for a public frontend because it contains governed marts rather than loan-level
-records, but it remains generated and uncommitted by default.
+It holds totals only, no loan records, and is the file behind the live dashboard.

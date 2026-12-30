@@ -1,22 +1,23 @@
-# Power BI handoff
+# Using the data in Power BI
 
-The pipeline exports governed CSV tables to `data/powerbi/`. These extracts are the supported Power BI inputs.
+The CSV files in `data/powerbi/` load directly into Power BI. There is no `.pbix` file in this
+repo. The published dashboard is the [web version](https://giriworks.com/credit_risk).
 
-Recommended relationships:
+| File | One row per |
+| --- | --- |
+| `executive_summary` | whole portfolio |
+| `credit_economics_summary` | whole portfolio |
+| `open_book_summary` | whole portfolio |
+| `vintage_performance` | group and issue year |
+| `term_vintage` | loan term and issue year |
+| `maturity_decomposition` | loan term |
+| `segment_performance` | segment type and value |
+| `segment_economics` | grade, term or purpose |
+| `open_book_segments` | grade, status, term, purpose or state |
+| `expected_loss_summary` | scenario |
+| `expected_loss_scenarios` | scenario, issue year, grade and status |
+| `expected_loss_term_check` | loan term |
+| `data_quality_summary` | check |
+| `reconciliation_checks` | check |
 
-- `executive_summary`: disconnected one-row KPI source.
-- `vintage_performance`: issue-year grain, filtered by population scope.
-- `segment_performance`: segment type and value grain.
-- `credit_economics_summary`: one-row historical cash-flow and loss reconciliation.
-- `segment_economics`: grade, term, and purpose economics at segment grain.
-- `open_book_summary`: one-row current exposure and delinquency position.
-- `open_book_segments`: grade, status, term, purpose, and state open-EAD views.
-- `expected_loss_summary`: one row per scenario with from-baseline dollar and percentage changes.
-- `expected_loss_scenarios`: scenario, issue year, and grade grain.
-- `data_quality_summary`: validation and population audit.
-- `reconciliation_checks`: executable control totals; every published build must have zero failures.
-
-Dashboard measures must reconcile to the CSV totals before visual polishing begins. A `.pbix` file is intentionally not committed until the semantic model and visuals have been validated in Power BI Desktop.
-
-The raw loan table is not a supported dashboard input. Only governed aggregate extracts should be
-published to a browser or hosted serving layer.
+The files are at different levels of detail, so keep them as separate tables and do not join them.
