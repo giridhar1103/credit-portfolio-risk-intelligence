@@ -11,9 +11,9 @@ _Generated from the DuckDB analytical marts. Snapshot assumption: 2018-12-31._
 - The default rate changes from **19.98%** on all resolved
   loans to **14.87%** on fully matured loans: a
   **-5.11 pp (-25.59%)**
-  change. This quantifies incomplete-maturity bias rather than treating the two populations as
-  interchangeable.
-- On an original-principal basis, the exposure default rate changes from
+  change. Of that, **-2.91 pp** is lower default within the same loan term and
+  **-2.21 pp** comes from the matured group holding fewer 60-month loans.
+- On a funded-principal basis, the exposure default rate changes from
   **21.56%** to
   **15.02%**, a
   **-6.54 pp (-30.35%)** change.
@@ -77,6 +77,8 @@ forecast or CECL estimate.
 - **Baseline:** $1.30B expected loss, or 13.62% of EAD (weighted PD 15.27%; weighted LGD 89.32%).
 - **Moderate Deterioration:** $1.62B, an increase of $323.9M (24.99%) and 3.41 pp versus baseline.
 - **Severe Deterioration:** $1.94B, an increase of $647.7M (49.99%) and 6.81 pp versus baseline.
+- **Term check:** setting PD by grade and term instead of grade alone moves the baseline from
+  $1.30B to $1.43B (+10.7%).
 
 ## Management actions
 

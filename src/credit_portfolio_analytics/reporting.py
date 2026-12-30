@@ -109,6 +109,14 @@ def render_executive_report(config: ProjectConfig, *, minimum_segment_loans: int
             """
         ).fetchall()
         comparisons = _comparison_lines(connection, minimum_segment_loans)
+        within_term_pp, term_mix_pp = connection.execute(
+            "SELECT sum(within_term_change_pp), sum(term_mix_change_pp) "
+            "FROM mart_maturity_decomposition"
+        ).fetchone()
+        grade_pd_loss, term_pd_loss = connection.execute(
+            "SELECT sum(expected_loss_grade_pd), sum(expected_loss_grade_term_pd) "
+            "FROM mart_expected_loss_term_check"
+        ).fetchone()
         high_tail = _row_as_dict(
             connection.execute(
                 """
@@ -210,8 +218,8 @@ _Generated from the DuckDB analytical marts. Snapshot assumption: {snapshot_date
 - The default rate changes from **{_percent(summary['resolved_default_rate'])}** on all resolved
   loans to **{_percent(summary['matured_default_rate'])}** on fully matured loans: a
   **{summary['default_rate_change_pp']:.2f} pp ({summary['default_rate_relative_change']:.2%})**
-  change. This quantifies incomplete-maturity bias rather than treating the two populations as
-  interchangeable.
+  change. Of that, **{within_term_pp:.2f} pp** is lower default within the same loan term and
+  **{term_mix_pp:.2f} pp** comes from the matured group holding fewer 60-month loans.
 - On a funded-principal basis, the exposure default rate changes from
   **{_percent(summary['resolved_exposure_default_rate'])}** to
   **{_percent(summary['matured_exposure_default_rate'])}**, a
@@ -270,6 +278,8 @@ multiplier x smoothed observed grade LGD. It is a lifetime benchmark sensitivity
 forecast or CECL estimate.
 
 {scenario_text}
+- **Term check:** setting PD by grade and term instead of grade alone moves the baseline from
+  {_money(grade_pd_loss)} to {_money(term_pd_loss)} ({term_pd_loss / grade_pd_loss - 1:+.1%}).
 
 ## Management actions
 
